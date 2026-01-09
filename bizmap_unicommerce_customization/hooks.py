@@ -137,34 +137,29 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Item": {
+        "on_update": "bizmap_unicommerce_customization.api.on_item_update"
+    },
+    "Item Group":{
+      "validate": "bizmap_unicommerce_customization.item_group.sync_item_group_with_unicommerce",
+    }
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"bizmap_unicommerce_customization.tasks.all"
-# 	],
-# 	"daily": [
-# 		"bizmap_unicommerce_customization.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"bizmap_unicommerce_customization.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"bizmap_unicommerce_customization.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"bizmap_unicommerce_customization.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+        "0 */8 * * *": [
+            "exim.exim.doctype.unicommerce_api_file.update_unicommerce_access_token"
+        ],
+        "*/10 * * * *": [
+            "bizmap_unicommerce_customization.api.sync_unicommerce_shipment_status"
+        ]
+    }
+    
+}
 
 # Testing
 # -------
@@ -174,9 +169,9 @@ app_license = "mit"
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "bizmap_unicommerce_customization.event.get_events"
-# }
+override_whitelisted_methods = {
+    "ecommerce_integrations.unicommerce.delivery_note.create_delivery_note": "bizmap_unicommerce_customization.api.create_delivery_note"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
@@ -242,3 +237,44 @@ app_license = "mit"
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+# hooks.py
+
+
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "in",
+                [   
+                    "Sales Invoice Item-so_detail",
+                    "Delivery Note Item-so_detail",
+                    "Item-unicommerce_item_length",
+                    "Item-unicommerce_item_width",
+                    "Item-unicommerce_item_height",
+                    "Item Group-custom_sync_item_group_with_unicommerce_category"
+                ]
+            ]
+        ]
+    },
+    {
+        "dt": "Client Script",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Sync Shipment Status"
+                ]
+            ]
+        ]
+    }
+]
+
+
+
+import ecommerce_integrations.unicommerce.invoice as invoice
+from bizmap_unicommerce_customization.api import _get_line_items
+
+invoice._get_line_items = _get_line_items

@@ -1,0 +1,13 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Unicommerce Settings",
+  "enabled": 1,
+  "modified": "2026-01-08 15:21:29.993086",
+  "module": "Exim",
+  "name": "Sync Shipment Status",
+  "script": "frappe.ui.form.on(\"Unicommerce Settings\", {\r\n\trefresh(frm) {\r\n\t\tif (!frm.doc.enable_unicommerce) return;\r\n\r\n\t\t// Avoid duplicate button\r\n\t\tif (frm.custom_sync_shipment_added) return;\r\n\t\tfrm.custom_sync_shipment_added = true;\r\n\r\n\t\tfrm.add_custom_button(\r\n\t\t\t__(\"Shipment Status\"),\r\n\t\t\t() => {\r\n\t\t\t\tfrappe.call({\r\n\t\t\t\t\tmethod: \"exim.api.sync_unicommerce_shipment_status_worker\",\r\n\t\t\t\t\tfreeze: true,\r\n\t\t\t\t\tfreeze_message: __(\"Syncing shipment status from Unicommerce...\"),\r\n\t\t\t\t\tcallback(r) {\r\n\t\t\t\t\t\tif (!r.exc) {\r\n\t\t\t\t\t\t\tfrappe.msgprint(r.message || __(\"Shipment status synced\"));\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t},\r\n\t\t\t\t});\r\n\t\t\t},\r\n\t\t\t__(\"Sync Now\")\r\n\t\t);\r\n\t},\r\n});\r\n",
+  "view": "Form"
+ }
+]
